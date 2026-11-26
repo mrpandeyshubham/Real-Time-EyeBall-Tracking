@@ -1,5 +1,14 @@
 # TrueEyeball: An AI-Powered Human-Computer Interaction Platform with Smart Library Management
 
+[![CI](https://github.com/mrpandeyshubham/Real-Time-EyeBall-Tracking/actions/workflows/ci.yml/badge.svg)](https://github.com/mrpandeyshubham/Real-Time-EyeBall-Tracking/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-Vision-5C3EE8?logo=opencv&logoColor=white)
+![MediaPipe](https://img.shields.io/badge/MediaPipe-Landmarks-0097A7)
+![CustomTkinter](https://img.shields.io/badge/CustomTkinter-GUI-1F6AA5)
+![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite&logoColor=white)
+![OpenPyXL](https://img.shields.io/badge/OpenPyXL-Reports-217346)
+![License](https://img.shields.io/badge/license-Educational-000000)
+
 ---
 
 ## Overview
