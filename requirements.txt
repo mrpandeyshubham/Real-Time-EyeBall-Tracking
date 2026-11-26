@@ -1,0 +1,10 @@
+opencv-python
+mediapipe
+pyautogui
+numpy
+cryptography
+openpyxl
+customtkinter
+pillow
+pytest
+pytest-timeout

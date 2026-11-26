@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Touchless AI Keyboard</title>
+    <style>
+        body { text-align: center; font-family: Arial; background:#111; color:white; }
+        #video { transform: scaleX(-1); border:2px solid white; }
+        #keyboard { display:grid; grid-template-columns: repeat(10,60px); gap:5px; justify-content:center; margin-top:20px;}
+        .key { padding:15px; background:#333; border-radius:8px; }
+        .active { background:orange; }
+        #output { font-size:24px; margin:20px; min-height:40px; }
+        #suggestions { margin:10px; color:lightgreen; }
+    </style>
+</head>
+<body>
+
+<h2>Touchless AI Keyboard</h2>
+<video id="video" width="400" autoplay></video>
+
+<div id="output"></div>
+<div id="suggestions"></div>
+<div id="keyboard"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+
+<script>
+const keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const keyboard = document.getElementById("keyboard");
+const output = document.getElementById("output");
+const suggestions = document.getElementById("suggestions");
+
+let currentKey = null;
+let lastBlink = 0;
+let text = "";
+
+keys.forEach(k=>{
+    const div = document.createElement("div");
+    div.className="key";
+    div.innerText=k;
+    keyboard.appendChild(div);
+});
+
+function updateSuggestions(){
+    const words = ["HELLO","HI","HOW","ARE","YOU","YES","NO"];
+    let match = words.filter(w=>w.startsWith(text.slice(-2)));
+    suggestions.innerText = match.join(" ");
+}
+
+function highlight(x,y){
+    document.querySelectorAll(".key").forEach(k=>k.classList.remove("active"));
+    const el = document.elementFromPoint(x,y);
+    if(el && el.classList.contains("key")){
+        el.classList.add("active");
+        currentKey = el.innerText;
+    }
+}
+
+function blinkClick(){
+    if(currentKey){
+        text += currentKey;
+        output.innerText = text;
+        updateSuggestions();
+    }
+}
+
+// Hands
+const hands = new Hands({locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`});
+hands.setOptions({maxNumHands:1, minDetectionConfidence:0.7});
+
+hands.onResults(results=>{
+    if(results.multiHandLandmarks){
+        const lm = results.multiHandLandmarks[0][8];
+        const x = lm.x * window.innerWidth;
+        const y = lm.y * window.innerHeight;
+        highlight(x,y);
+    }
+});
+
+// Face (blink)
+const face = new FaceMesh({locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`});
+face.setOptions({maxNumFaces:1});
+
+face.onResults(results=>{
+    if(results.multiFaceLandmarks){
+        const lm = results.multiFaceLandmarks[0];
+
+        const left = Math.abs(lm[159].y - lm[145].y);
+        const right = Math.abs(lm[386].y - lm[374].y);
+
+        if(left < 0.01 || right < 0.01){
+            if(Date.now() - lastBlink > 1000){
+                blinkClick();
+                lastBlink = Date.now();
+            }
+        }
+    }
+});
+
+const video = document.getElementById("video");
+
+const camera = new Camera(video, {
+    onFrame: async () => {
+        await hands.send({image: video});
+        await face.send({image: video});
+    },
+    width: 400,
+    height: 300
+});
+camera.start();
+</script>
+
+</body>
+</html>
